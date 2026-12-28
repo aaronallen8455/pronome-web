@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15171b" />
+    <title>Pronome</title>
+    <script type="module" crossorigin src="./assets/index-DIhjITjg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DZeh250A.css">
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="transport">
+        <button id="play" class="play-button" title="Play (Space)" aria-label="Play">
+          <svg class="icon-play" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3.2v11.6L14.6 9z" /></svg>
+          <svg class="icon-pause" viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="4" y="3" width="3.5" height="12" rx="1" /><rect x="10.5" y="3" width="3.5" height="12" rx="1" />
+          </svg>
+        </button>
+        <button id="stop" class="tool square" title="Stop" aria-label="Stop">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" /></svg>
+        </button>
+        <button id="record" class="tool rec-button" data-desktop-only title="Record what plays to a WAV file (⌘R)">
+          <span class="rec-dot" aria-hidden="true"></span><span id="record-label">Rec</span>
+        </button>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <div class="tempo">
+        <label for="tempo-number">Tempo</label>
+        <input id="tempo-number" type="number" min="1" max="1000" step="1" title="Beats (quarter notes) per minute" />
+        <input id="tempo-range" type="range" min="30" max="300" step="1" aria-label="Tempo" />
+        <button id="tap-tempo" class="tool" title="Tap a few beats to set the tempo">Tap</button>
+      </div>
+
+      <span class="spacer"></span>
+
+      <label class="knob-field">
+        <pn-knob id="volume" min="0" max="1" step="0.01" default="0.8" format="percent" aria-label="Volume"></pn-knob>
+        <span>Volume</span>
+      </label>
+
+      <div id="meter" class="meter" aria-hidden="true">
+        <div class="meter-bars">
+          <div class="meter-bar"><i></i><b></b></div>
+          <div class="meter-bar"><i></i><b></b></div>
+        </div>
+        <span id="limit-light" class="limit-light"><span class="limit-dot"></span>Limit</span>
+      </div>
+
+      <div class="segmented" role="group" aria-label="Windows" data-desktop-only>
+        <button id="open-bounce" title="Bounce visualizer (⌘1)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.5" r="2.5" /><path d="M2 14 6 9M14 14 10 9M5 14h6" /></svg><span class="label">Bounce</span>
+        </button>
+        <button id="open-editor" title="Graphical beat editor (⌘E)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M2 8h12M6 3v10M10 3v10" /></svg><span class="label">Editor</span>
+        </button>
+      </div>
+      <button id="open-help" class="tool round" title="Beat code help" aria-label="Beat code help">?</button>
+      <!-- the browser version's file menu (the desktop app has a menu bar) -->
+      <button id="web-menu" class="tool square" data-web-only aria-haspopup="menu" aria-expanded="false" title="Beats and options" aria-label="Beats and options">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" /></svg>
+      </button>
+      <input id="web-file" type="file" accept=".pronome,application/json" hidden />
+    </header>
+
+    <main class="workspace">
+      <section id="timeline" class="card timeline" aria-label="Timeline">
+        <div class="card-head">
+          <span class="card-title">Timeline</span>
+          <span id="timeline-info" class="muted small-text"></span>
+          <span class="spacer"></span>
+          <button id="timeline-toggle" class="tool small" aria-expanded="true">Hide</button>
+        </div>
+        <canvas id="timeline-canvas" aria-hidden="true"></canvas>
+      </section>
+
+      <section id="layers" aria-label="Layers"></section>
+
+      <div class="add-row">
+        <button id="add-layer" class="dashed">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>Add layer
+        </button>
+        <button id="templates-button" class="dashed muted" aria-haspopup="menu">Start from a template…</button>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <span class="play-status"><span id="play-dot" class="status-dot" aria-hidden="true"></span><span id="play-text">Stopped</span></span>
+      <span id="cycle-status"></span>
+      <span id="solo-status"></span>
+      <button id="practice-status" class="link" title="Practice options (⇧⌘P)" hidden></button>
+      <span class="spacer"></span>
+      <span id="audio-status"></span>
+    </footer>
+
+    <template id="layer-template">
+      <article class="card layer">
+        <div class="layer-head">
+          <span class="led" aria-hidden="true"></span>
+          <input class="layer-name" spellcheck="false" autocomplete="off" aria-label="Layer name" />
+          <button class="sound-button" aria-haspopup="dialog" aria-expanded="false" title="Choose the layer's sound">
+            <svg class="sound-icon" viewBox="0 0 14 14" aria-hidden="true"></svg>
+            <span class="sound-name"></span><span class="sound-detail"></span>
+            <span class="spacer"></span>
+            <svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" /></svg>
+          </button>
+          <label class="field decay-field" title="How long its tones ring">
+            Decay <input class="decay mono" type="number" min="5" max="2000" step="5" /> ms
+          </label>
+          <label class="field" title="Silence before the layer's first note">
+            Starts after <input class="offset mono" spellcheck="false" placeholder="0" /> beats
+          </label>
+          <div class="layer-controls">
+          <label class="knob-field">
+            <pn-knob class="layer-volume" min="0" max="1" step="0.01" default="1" format="percent" aria-label="Volume"></pn-knob>
+            <span>Vol</span>
+          </label>
+          <label class="knob-field">
+            <pn-knob class="pan" min="-1" max="1" step="0.01" bipolar format="pan" aria-label="Pan"></pn-knob>
+            <span>Pan</span>
+          </label>
+          <button class="mute toggle" title="Mute">M</button>
+          <button class="solo toggle" title="Solo">S</button>
+          <button class="more tool square" aria-haspopup="menu" aria-label="More for this layer: tap in a rhythm, edit, duplicate, remove">
+            <svg viewBox="0 0 16 4" aria-hidden="true"><circle cx="2" cy="2" r="1.6" /><circle cx="8" cy="2" r="1.6" /><circle cx="14" cy="2" r="1.6" /></svg>
+          </button>
+          </div>
+        </div>
+        <div class="beat-box">
+          <textarea class="beat mono" rows="1" spellcheck="false" autocomplete="off" aria-label="Beat code"></textarea>
+          <!-- the same text laid over it: the cell playing, where an error is, then the text highlighted -->
+          <div class="beat-now mono" aria-hidden="true"></div>
+          <div class="beat-marks mono" aria-hidden="true"></div>
+          <div class="beat-hl mono" aria-hidden="true"></div>
+        </div>
+        <div class="status"></div>
+      </article>
+    </template>
+
+    <!-- the browser version's Bounce visualizer, over the page (the desktop opens a window) -->
+    <div id="bounce-overlay" class="bounce-overlay" data-web-only hidden>
+      <canvas id="bounce-canvas"></canvas>
+      <div class="bounce-bar">
+        <button id="bounce-play" class="play-button" aria-label="Play">
+          <svg class="icon-play" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3.2v11.6L14.6 9z" /></svg>
+          <svg class="icon-pause" viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="4" y="3" width="3.5" height="12" rx="1" /><rect x="10.5" y="3" width="3.5" height="12" rx="1" />
+          </svg>
+        </button>
+        <span id="bounce-tempo" class="bounce-tempo"></span>
+        <span class="spacer"></span>
+        <button id="bounce-settings-button" class="tool" aria-expanded="false" aria-controls="bounce-settings">Settings</button>
+        <button id="bounce-close" class="tool">Close</button>
+      </div>
+      <div id="bounce-settings" class="bounce-settings" hidden></div>
+    </div>
+
+    <!-- one sound picker, shown under whichever layer's sound button opened it -->
+    <div id="menu" class="popover menu" role="menu" hidden></div>
+
+    <dialog id="help-dialog" class="dialog wide" aria-labelledby="help-title">
+      <h2 id="help-title">Beat code</h2>
+      <p>Each layer is a comma-separated list of cells. A cell's value is how long until the next cell, in quarter notes.</p>
+      <table class="help-table">
+        <tr><td><code>1,1/2,1/2</code></td><td>a quarter note, then two eighths</td></tr>
+        <tr><td><code>1+1/3, 2/3, 1x2</code></td><td>any arithmetic: <code>+ - * x /</code></td></tr>
+        <tr><td><code>1@E5, 1@C#4, 1@p300</code></td><td>play a different pitch on that cell (note name or <code>p</code>+Hz)</td></tr>
+        <tr><td><code>1@24, 1@40</code></td><td>play a drum on that cell (the sound picker shows each drum's number)</td></tr>
+        <tr data-desktop-only><td><code>1@u1</code></td><td>play one of your own sounds (add them in Settings)</td></tr>
+        <tr><td><code>1@0</code></td><td>a silent cell (a rest)</td></tr>
+        <tr><td><code>[1,1/2]3</code></td><td>repeat 3 times (one cell too: <code>[1/3]3</code> is <code>1/3,1/3,1/3</code>)</td></tr>
+        <tr><td><code>[1,2|3]2</code></td><td><code>|</code> marks where the last repetition stops: <code>1,2,3,1,2</code></td></tr>
+        <tr><td><code>[1]3,1/2</code></td><td>to change the last repetition, write it out after the others</td></tr>
+        <tr><td><code>{1,1,1}2/3</code></td><td>multiply every cell in the group (a triplet)</td></tr>
+        <tr><td><code>{1,1,1,1,1}:4</code></td><td>fit the group into 4 beats (a quintuplet)</td></tr>
+        <tr><td><code>$2, $s</code></td><td>copy layer 2's beat, or this layer's own (<code>[$2]3</code> repeats it)</td></tr>
+        <tr><td><code>!note!</code></td><td>a comment</td></tr>
+      </table>
+      <p class="muted">
+        A layer's sound is a note (<code>A4</code>, <code>Eb5</code>), a frequency (<code>440</code>)<span data-desktop-only>, a drum
+        (<code>@24</code>) or one of your sounds (<code>@u1</code>)</span><span data-web-only> or a drum (<code>@24</code>)</span>. Closed and pedal hi-hats stop open hi-hats ringing, in
+        any layer.
+      </p>
+      <div class="actions"><button class="primary-button" data-close>Done</button></div>
+    </dialog>
+
+    <dialog id="practice-dialog" class="dialog" aria-labelledby="practice-title">
+      <h2 id="practice-title">Practice options</h2>
+      <section class="option">
+        <label class="check"><input id="si-enabled" type="checkbox" /> Silent interval</label>
+        <div class="inline">
+          play <input id="si-audible" class="mono short" /> beats, then rest <input id="si-silent" class="mono short" /> beats
+        </div>
+        <p class="muted small">Keep time through the gaps: the beat carries on silently, then comes back.</p>
+        <div id="si-error" class="error small"></div>
+      </section>
+      <section class="option">
+        <label class="check"><input id="rm-enabled" type="checkbox" /> Random mute</label>
+        <div class="inline">
+          drop <input id="rm-percent" type="number" min="0" max="100" step="1" class="short" /> % of notes, ramping up over
+          <input id="rm-ramp" type="number" min="0" step="1" class="short" /> s
+        </div>
+      </section>
+      <div class="actions"><button class="primary-button" data-close>Done</button></div>
+    </dialog>
+
+    <dialog id="prefs-dialog" class="dialog wide" aria-labelledby="prefs-title">
+      <h2 id="prefs-title">Settings</h2>
+      <!-- in the browser version, moved into the Bounce overlay -->
+      <section id="vs-section" class="option">
+        <h3>Bounce visualizer</h3>
+        <div class="inline">
+          <label>Look-ahead <span><input id="vs-look-ahead" type="number" min="0.5" max="32" step="0.5" class="short" /> beats</span></label>
+          <label title="How much of the window the belt takes below the balls">
+            Belt height <input id="vs-lane-share" type="range" min="0.2" max="0.7" step="0.01" />
+          </label>
+          <label title="How much the lanes narrow toward the balls">
+            Perspective <input id="vs-perspective" type="range" min="0" max="1" step="0.01" />
+          </label>
+          <span class="spacer"></span>
+          <button id="vs-reset" type="button" class="tool small">Reset</button>
+        </div>
+      </section>
+      <section class="option">
+        <h3>Startup</h3>
+        <label class="check"><input id="restore-session" type="checkbox" /> Reopen the last beat when Pronome starts</label>
+      </section>
+      <section class="option">
+        <h3>Your sounds</h3>
+        <div class="inline">
+          <span class="muted">Your own sound files (WAV, AIFF, FLAC, MP3, Ogg), played with <code>@u1</code>, <code>@u2</code>…</span>
+          <span class="spacer"></span>
+          <button id="us-add" type="button" class="tool small">Add sounds…</button>
+        </div>
+        <table id="us-list" class="us-list"></table>
+      </section>
+      <div class="actions"><button class="primary-button" data-close>Done</button></div>
+    </dialog>
+
+    <dialog id="tap-dialog" class="dialog" aria-labelledby="tap-title">
+      <form id="tap-setup" method="dialog">
+        <h2 id="tap-title">Tap in a rhythm</h2>
+        <label class="field-row">
+          <span>Layer</span>
+          <select id="tap-layer"></select>
+        </label>
+        <fieldset class="field-row">
+          <legend>Mode</legend>
+          <label class="check"><input type="radio" name="tap-mode" value="overwrite" checked /> Replace the beat</label>
+          <label class="check"><input type="radio" name="tap-mode" value="insert" /> Add to the beat</label>
+        </fieldset>
+        <label class="field-row">
+          <span>Snap to</span>
+          <input id="tap-intervals" class="mono" value="1/4, 1/3" spellcheck="false"
+            title="Note lengths (in quarter notes) that taps snap to, e.g. 1/4, 1/3" />
+        </label>
+        <label class="check field-row" id="tap-count-label">
+          <input id="tap-count" type="checkbox" checked /> Count off (4 clicks before the beat starts)
+        </label>
+        <p id="tap-mode-help" class="muted small"></p>
+        <p id="tap-error" class="error small"></p>
+        <div class="actions">
+          <button type="button" id="tap-close">Cancel</button>
+          <button type="submit" id="tap-begin" class="primary-button">Begin</button>
+        </div>
+      </form>
+      <div id="tap-listen" hidden>
+        <h2>Listening…</h2>
+        <div id="tap-pad" class="tap-pad" tabindex="0" role="button" aria-label="Tap here or press any key">
+          <span id="tap-pad-count">0</span>
+          <span class="muted">Press any key (or click here) in time</span>
+        </div>
+        <p id="tap-listen-help" class="muted small"></p>
+        <div class="actions">
+          <button type="button" id="tap-cancel">Cancel</button>
+          <button type="button" id="tap-done" class="primary-button">Done</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="export-dialog" class="dialog" aria-labelledby="export-title">
+      <form id="export-form" method="dialog">
+        <h2 id="export-title">Export a WAV file</h2>
+        <label class="check field-row">
+          <input type="radio" name="export-length" value="seconds" checked />
+          <span><input id="export-seconds" type="number" min="0.1" step="0.1" value="30" class="short" /> seconds</span>
+        </label>
+        <label class="check field-row" id="export-cycle-label">
+          <input type="radio" name="export-length" value="cycle" id="export-cycle" />
+          <span id="export-cycle-text">One full cycle</span>
+        </label>
+        <p class="muted small">
+          Plays the beat from the top, as it sounds now (16-bit stereo, 44.1 kHz): <span id="export-size"></span>. To
+          capture live changes instead, record with the Rec button.
+        </p>
+        <progress id="export-progress" max="1" value="0" hidden></progress>
+        <p id="export-error" class="error small"></p>
+        <div class="actions">
+          <button type="button" id="export-close">Cancel</button>
+          <button type="submit" id="export-go" class="primary-button">Export…</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-undo" type="button">Undo</button>
+    </div>
+
+  </body>
+</html>
