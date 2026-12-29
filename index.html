@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#15171b" />
     <title>Pronome</title>
-    <script type="module" crossorigin src="./assets/index-DIhjITjg.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DZeh250A.css">
+    <script type="module" crossorigin src="./assets/index-BFcePIb6.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/colors-wfZtkoJo.js">
+    <link rel="stylesheet" crossorigin href="./assets/colors-6l2x2fbW.css">
   </head>
   <body>
     <header class="toolbar">
@@ -139,6 +140,11 @@
       </article>
     </template>
 
+    <!-- the browser version's beat editor, over the page (the desktop opens a window) -->
+    <div id="editor-overlay" class="editor-overlay" data-web-only hidden>
+      <iframe id="editor-frame" title="Beat editor"></iframe>
+    </div>
+
     <!-- the browser version's Bounce visualizer, over the page (the desktop opens a window) -->
     <div id="bounce-overlay" class="bounce-overlay" data-web-only hidden>
       <canvas id="bounce-canvas"></canvas>
@@ -223,7 +229,7 @@
           <button id="vs-reset" type="button" class="tool small">Reset</button>
         </div>
       </section>
-      <section class="option">
+      <section id="startup-section" class="option">
         <h3>Startup</h3>
         <label class="check"><input id="restore-session" type="checkbox" /> Reopen the last beat when Pronome starts</label>
       </section>
@@ -303,6 +309,12 @@
         </div>
       </form>
     </dialog>
+
+    <div id="update-notice" class="toast update-notice" role="status" data-web-only hidden>
+      <span>New version ready</span>
+      <button id="update-reload" type="button">Reload</button>
+      <button id="update-later" type="button" class="quiet">Later</button>
+    </div>
 
     <div id="toast" class="toast" role="status" hidden>
       <span id="toast-text"></span>
