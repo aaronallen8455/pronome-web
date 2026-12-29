@@ -8,7 +8,7 @@
 
 // Set to the build's file list by scripts/build-web.sh, so each new build
 // installs afresh.
-const BUILD = "6856480ad6ef";
+const BUILD = "34f91d3789c7";
 const CACHE = "pronome-1";
 // what to save if there's no list (not built with scripts/build-web.sh)
 const SHELL = ["./", "index.html", "pronome_web.wasm", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
